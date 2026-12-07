@@ -1,0 +1,98 @@
+
+=== env: bash -c test -f .env.local && grep -q DATABASE_URL .env.local && echo "DATABASE_URL present (value hidden)" ===
+DATABASE_URL present (value hidden)
+exit=0
+
+=== docker: docker compose ps --format {{.Name}} {{.Status}} ===
+portfolio-pg-ci-db Up 21 seconds (healthy)
+exit=0
+
+=== npm ci: npm ci --no-audit --no-fund ===
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 346 packages in 5s
+exit=0
+
+=== migrate: npm run db:migrate ===
+
+> portfolio-pg-ci@1.0.0 db:migrate
+> node scripts/migrate.mjs
+
+[migrate] schema applied successfully
+exit=0
+
+=== seed: npm run db:seed ===
+
+> portfolio-pg-ci@1.0.0 db:seed
+> node scripts/seed.mjs
+
+[seed] done — applications in database: 5
+exit=0
+
+=== build: npm run build ===
+
+> portfolio-pg-ci@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 676ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/3) ...
+ ✓ Generating static pages (3/3)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                     5.1 kB         108 kB
+├ ○ /_not-found                            993 B         104 kB
+├ ƒ /api/applications                      128 B         103 kB
+├ ƒ /api/applications/[id]                 128 B         103 kB
+└ ƒ /api/health                            128 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-73938ce8a8eac1ad.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0
+
+=== start server ===
+
+> portfolio-pg-ci@1.0.0 start
+> next start -p 3100
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3100
+   - Network:      http://192.168.1.152:3100
+
+ ✓ Starting...
+ ✓ Ready in 314ms
+exit=0 (health ready)
+
+=== playwright: npx playwright test --reporter=list ===
+
+Running 6 tests using 2 workers
+
+  ✓  2 [chromium] › tests/e2e/api.spec.ts:72:3 › Application Tracker API › filters the list by status (36ms)
+  ✓  1 [chromium] › tests/e2e/api.spec.ts:34:3 › Application Tracker API › creates, reads, updates and deletes an application (49ms)
+  ✓  3 [chromium] › tests/e2e/api.spec.ts:86:3 › Application Tracker API › rejects invalid payloads with 400 and field issues (22ms)
+  ✓  5 [chromium] › tests/e2e/ui.spec.ts:86:3 › Application Tracker UI › empty state renders for a status with no matches (623ms)
+  ✓  4 [chromium] › tests/e2e/ui.spec.ts:20:3 › Application Tracker UI › creates via the form, updates status, and deletes (1.4s)
+  ✓  6 [chromium] › tests/e2e/ui.spec.ts:63:3 › Application Tracker UI › shows a validation error for a duplicate company + role (648ms)
+
+  6 passed (2.7s)
+exit=0
+
+=== screenshot: node scripts/screenshot.mjs ===
+[screenshot] wrote docs/screenshot.png and docs/screenshot-mobile.png
+exit=0
+
+=== summary ===
+ALL GATES PASS
